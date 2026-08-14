@@ -1,831 +1,1067 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Happy Birthday — Balloon Pop Arcade</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg-deep:#2A0E61;
-    --bg-glow:#6C2BD9;
-    --pink:#FF4FA0;
-    --yellow:#FFD23F;
-    --teal:#21D3B4;
-    --cream:#FFF6ED;
-    --ink:#1B0E2B;
-    --orange:#FF8C42;
-    --lilac:#B388FF;
-    --display:'Fredoka', sans-serif;
-    --body:'Nunito', sans-serif;
-    --led:'Press Start 2P', monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{height:100%;}
-  body{
-    font-family:var(--body);
-    color:var(--cream);
-    background:
-      radial-gradient(circle at 15% 8%, rgba(255,79,160,0.35), transparent 45%),
-      radial-gradient(circle at 85% 12%, rgba(33,211,180,0.28), transparent 42%),
-      radial-gradient(circle at 50% 95%, rgba(255,210,63,0.20), transparent 50%),
-      linear-gradient(160deg, var(--bg-deep), #150733 70%);
-    min-height:100vh;
-    overflow-x:hidden;
-    position:relative;
-  }
-  a{color:inherit;}
-  ::selection{background:var(--pink);color:var(--ink);}
-  :focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:4px;}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday — Balloon Pop Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #2A0E61;
+      --bg-glow: #6C2BD9;
+      --pink: #FF4FA0;
+      --yellow: #FFD23F;
+      --teal: #21D3B4;
+      --cream: #FFF6ED;
+      --ink: #1B0E2B;
+      --orange: #FF8C42;
+      --lilac: #B388FF;
+      --display: 'Fredoka', sans-serif;
+      --body: 'Nunito', sans-serif;
+      --led: 'Press Start 2P', monospace;
+    }
 
-  .stage{
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
-    position:relative;
-    z-index:2;
-  }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  .screen{
-    width:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-align:center;
-  }
-  .screen[hidden]{display:none;}
+    html,
+    body {
+      height: 100%;
+    }
 
-  /* ---------- ambient background balloons ---------- */
-  .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
-  .ambient .ab{
-    position:absolute;bottom:-140px;
-    width:56px;height:70px;border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;
-    opacity:0.28;
-    animation:ambientFloat linear infinite;
-  }
-  @keyframes ambientFloat{
-    0%{transform:translateY(0) translateX(0) rotate(0deg);}
-    50%{transform:translateY(-55vh) translateX(18px) rotate(4deg);}
-    100%{transform:translateY(-115vh) translateX(-10px) rotate(-3deg);}
-  }
+    body {
+      font-family: var(--body);
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255, 79, 160, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 12%, rgba(33, 211, 180, 0.28), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(255, 210, 63, 0.20), transparent 50%),
+        linear-gradient(160deg, var(--bg-deep), #150733 70%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
 
-  /* ---------- HERO ---------- */
-  .eyebrow{
-    font-family:var(--led);
-    font-size:10px;
-    letter-spacing:0.12em;
-    color:var(--yellow);
-    background:rgba(0,0,0,0.35);
-    border:2px solid var(--yellow);
-    padding:8px 14px;
-    border-radius:20px;
-    margin-bottom:26px;
-    animation:blinkSoft 1.6s step-end infinite;
-  }
-  @keyframes blinkSoft{0%,100%{opacity:1;}50%{opacity:0.55;}}
+    a {
+      color: inherit;
+    }
 
-  .hero-title{
-    font-family:var(--display);
-    font-weight:700;
-    font-size:clamp(40px, 9vw, 92px);
-    line-height:1.02;
-    letter-spacing:-0.01em;
-    text-shadow:0 6px 0 rgba(0,0,0,0.18);
-  }
-  .hero-title .wiggle{
-    display:inline-block;
-    animation:wiggle 2.6s ease-in-out infinite;
-  }
-  .hero-title .line2{
-    display:block;
-    color:var(--yellow);
-    font-size:0.62em;
-    margin-top:6px;
-  }
-  @keyframes wiggle{
-    0%,100%{transform:rotate(-2deg);}
-    50%{transform:rotate(2deg);}
-  }
+    ::selection {
+      background: var(--pink);
+      color: var(--ink);
+    }
 
-  .hero-sub{
-    font-size:clamp(15px,2vw,18px);
-    color:#E7DEFF;
-    max-width:46ch;
-    margin:22px auto 0;
-    line-height:1.6;
-  }
+    :focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
 
-  .name-card{
-    margin-top:34px;
-    background:rgba(0,0,0,0.32);
-    border:2px solid rgba(255,255,255,0.16);
-    border-radius:16px;
-    padding:20px 24px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    align-items:center;
-    backdrop-filter:blur(6px);
-  }
-  .name-card label{
-    font-family:var(--led);
-    font-size:10px;
-    letter-spacing:0.1em;
-    color:var(--teal);
-  }
-  #nameInput{
-    font-family:var(--led);
-    font-size:13px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    text-align:center;
-    color:var(--cream);
-    background:#100425;
-    border:2px solid var(--pink);
-    border-radius:8px;
-    padding:12px 16px;
-    width:min(280px, 70vw);
-    box-shadow:inset 0 0 0 2px rgba(255,79,160,0.15);
-  }
-  #nameInput::placeholder{color:#7A6FA0;letter-spacing:0.05em;}
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 2;
+    }
 
-  .btn{
-    font-family:var(--display);
-    font-weight:600;
-    font-size:17px;
-    letter-spacing:0.01em;
-    padding:16px 36px;
-    border-radius:50px;
-    border:none;
-    cursor:pointer;
-    color:var(--ink);
-    background:var(--yellow);
-    box-shadow:0 6px 0 0 #C79A1E, 0 14px 24px -10px rgba(255,210,63,0.5);
-    transition:transform .12s ease, box-shadow .12s ease;
-  }
-  .btn:hover{transform:translateY(-2px);}
-  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 0 #C79A1E;}
-  .btn-start{margin-top:30px;}
-  .btn-ghost{
-    background:transparent;
-    color:var(--cream);
-    box-shadow:none;
-    border:2px solid rgba(255,255,255,0.35);
-  }
-  .btn-ghost:hover{border-color:var(--cream);}
+    .screen {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
 
-  /* ---------- GAME ---------- */
-  .cabinet{
-    width:min(560px, 94vw);
-    border:6px solid var(--teal);
-    border-radius:28px;
-    background:linear-gradient(180deg, rgba(20,8,48,0.9), rgba(10,3,28,0.95));
-    box-shadow:0 0 0 4px rgba(33,211,180,0.15), 0 24px 60px -20px rgba(0,0,0,0.6);
-    padding:18px 18px 26px;
-    position:relative;
-  }
-  .bolt{
-    position:absolute;width:11px;height:11px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%, #fff, var(--teal) 60%, #0a3f36 100%);
-  }
-  .bolt.tl{top:10px;left:10px;} .bolt.tr{top:10px;right:10px;}
-  .bolt.bl{bottom:10px;left:10px;} .bolt.br{bottom:10px;right:10px;}
+    .screen[hidden] {
+      display: none;
+    }
 
-  .marquee{
-    font-family:var(--display);
-    font-weight:700;
-    font-size:20px;
-    color:var(--pink);
-    letter-spacing:0.02em;
-    margin-bottom:12px;
-  }
+    /* ---------- ambient background balloons ---------- */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-  .scoreboard{
-    display:flex;
-    justify-content:center;
-    gap:14px;
-    margin-bottom:14px;
-  }
-  .led-box{
-    background:#0A0217;
-    border:2px solid rgba(255,255,255,0.12);
-    border-radius:10px;
-    padding:10px 18px;
-    min-width:110px;
-  }
-  .led-box .lbl{
-    font-family:var(--led);
-    font-size:8px;
-    color:var(--teal);
-    letter-spacing:0.08em;
-    margin-bottom:6px;
-  }
-  .led-box .val{
-    font-family:var(--led);
-    font-size:20px;
-    color:var(--yellow);
-    text-shadow:0 0 8px rgba(255,210,63,0.6);
-  }
+    .ambient .ab {
+      position: absolute;
+      bottom: -140px;
+      width: 56px;
+      height: 70px;
+      border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+      opacity: 0.28;
+      animation: ambientFloat linear infinite;
+    }
 
-  .arena{
-    position:relative;
-    width:100%;
-    height:420px;
-    max-height:56vh;
-    background:
-      radial-gradient(circle at 50% 100%, rgba(255,79,160,0.10), transparent 60%),
-      #170733;
-    border-radius:16px;
-    overflow:hidden;
-    border:2px dashed rgba(255,255,255,0.14);
-    touch-action:manipulation;
-  }
+    @keyframes ambientFloat {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+      }
 
-  .balloon{
-    position:absolute;
-    bottom:-100px;
-    width:var(--bw);
-    height:var(--bh);
-    left:var(--bx);
-    border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;
-    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55), transparent 40%), var(--bc);
-    cursor:pointer;
-    animation:balloonRise var(--bdur) linear var(--bdelay) forwards;
-    filter:drop-shadow(0 8px 10px rgba(0,0,0,0.35));
-  }
-  .balloon::after{
-    content:'';
-    position:absolute;
-    left:50%;
-    top:100%;
-    width:2px;height:34px;
-    background:rgba(255,255,255,0.35);
-    transform:translateX(-50%);
-  }
-  .balloon::before{
-    content:'';
-    position:absolute;
-    left:50%;bottom:-8px;
-    width:0;height:0;
-    border-left:5px solid transparent;
-    border-right:5px solid transparent;
-    border-top:8px solid var(--bc);
-    transform:translateX(-50%);
-  }
-  @keyframes balloonRise{
-    0%{transform:translateY(0) translateX(0) rotate(0deg);}
-    50%{transform:translateY(-260px) translateX(16px) rotate(3deg);}
-    100%{transform:translateY(-520px) translateX(-10px) rotate(-2deg);}
-  }
-  .balloon.popped{
-    animation:none !important;
-    pointer-events:none;
-  }
+      50% {
+        transform: translateY(-55vh) translateX(18px) rotate(4deg);
+      }
 
-  .pop-burst{
-    position:absolute;
-    width:10px;height:10px;
-    border-radius:50%;
-    pointer-events:none;
-    animation:burstOut .5s ease-out forwards;
-  }
-  @keyframes burstOut{
-    to{transform:translate(var(--px), var(--py)) scale(0.2);opacity:0;}
-  }
+      100% {
+        transform: translateY(-115vh) translateX(-10px) rotate(-3deg);
+      }
+    }
 
-  .score-flash{
-    position:absolute;
-    font-family:var(--display);
-    font-weight:700;
-    font-size:20px;
-    color:var(--yellow);
-    pointer-events:none;
-    animation:flashUp .7s ease-out forwards;
-  }
-  @keyframes flashUp{
-    0%{transform:translateY(0);opacity:1;}
-    100%{transform:translateY(-40px);opacity:0;}
-  }
+    /* ---------- HERO ---------- */
+    .eyebrow {
+      font-family: var(--led);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--yellow);
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--yellow);
+      padding: 8px 14px;
+      border-radius: 20px;
+      margin-bottom: 26px;
+      animation: blinkSoft 1.6s step-end infinite;
+    }
 
-  .arena-hint{
-    font-family:var(--body);
-    font-size:12.5px;
-    color:#B3A6D9;
-    margin-top:12px;
-  }
+    @keyframes blinkSoft {
 
-  /* ---------- CAKE / MAKE A WISH ---------- */
-  .cake-wrap{
-    position:relative;
-    width:min(340px, 84vw);
-    margin-top:24px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-  }
-  .candles{
-    display:flex;
-    justify-content:center;
-    gap:14px;
-    z-index:2;
-    margin-bottom:-6px;
-  }
-  .candle{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    cursor:pointer;
-    background:none;
-    border:none;
-    padding:0 4px;
-  }
-  .candle .stick{
-    width:8px;height:38px;
-    border-radius:2px;
-    background:repeating-linear-gradient(180deg, var(--pink) 0 6px, var(--cream) 6px 12px);
-  }
-  .candle .flame{
-    width:12px;height:18px;
-    border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
-    background:radial-gradient(circle at 50% 70%, #FFF3B0, var(--yellow) 55%, var(--pink) 100%);
-    margin-bottom:-2px;
-    transform-origin:bottom center;
-    animation:flicker 0.9s ease-in-out infinite alternate;
-    box-shadow:0 0 10px rgba(255,210,63,0.8);
-  }
-  @keyframes flicker{
-    0%{transform:scale(1) rotate(-2deg);}
-    100%{transform:scale(1.12) rotate(2deg);}
-  }
-  .candle.blown .flame{
-    animation:none;
-    opacity:0;
-    transform:scale(0.2);
-  }
-  .candle.blown .smoke{
-    opacity:1;
-  }
-  .candle .smoke{
-    position:absolute;
-    width:5px;height:16px;
-    border-radius:50%;
-    background:rgba(255,255,255,0.5);
-    opacity:0;
-    margin-top:-16px;
-    animation:smokeRise 1s ease-out forwards;
-  }
-  @keyframes smokeRise{
-    0%{transform:translateY(0) scale(1);opacity:0.7;}
-    100%{transform:translateY(-24px) scale(1.6);opacity:0;}
-  }
+      0%,
+      100% {
+        opacity: 1;
+      }
 
-  .cake{
-    position:relative;
-    width:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-  }
-  .cake-layer{
-    border-radius:10px;
-    box-shadow:inset 0 -8px 0 rgba(0,0,0,0.12);
-  }
-  .cake-top{
-    width:70%;
-    height:60px;
-    background:var(--pink);
-  }
-  .cake-bottom{
-    width:100%;
-    height:76px;
-    background:var(--lilac);
-    margin-top:-4px;
-  }
-  .cake-drip{
-    position:absolute;
-    top:0;left:15%;
-    width:70%;height:22px;
-    background:var(--cream);
-    border-radius:0 0 50% 50% / 0 0 100% 100%;
-    z-index:1;
-  }
-  .cake-plate{
-    width:112%;
-    height:14px;
-    background:var(--yellow);
-    border-radius:50%;
-    margin-top:-2px;
-  }
-  .confetti-piece{
-    position:fixed;
-    top:-20px;
-    width:9px;height:14px;
-    z-index:5;
-    pointer-events:none;
-    animation:confettiFall linear forwards;
-  }
-  @keyframes confettiFall{
-    to{transform:translateY(110vh) rotate(var(--rot));opacity:0.9;}
-  }
+      50% {
+        opacity: 0.55;
+      }
+    }
 
-  .ticket{
-    margin-top:8px;
-    width:min(440px, 92vw);
-    background:var(--cream);
-    color:var(--ink);
-    border-radius:14px;
-    padding:34px 30px 30px;
-    position:relative;
-    box-shadow:0 30px 60px -20px rgba(0,0,0,0.55);
-    -webkit-mask-image:
-      radial-gradient(circle 7px at 0 50%, transparent 7px, black 7.5px),
-      radial-gradient(circle 7px at 100% 50%, transparent 7px, black 7.5px);
-    -webkit-mask-composite:source-in;
-    mask-composite:intersect;
-    opacity:0;
-    transform:translateY(18px);
-    animation:ticketIn .6s ease forwards .15s;
-  }
-  @keyframes ticketIn{to{opacity:1;transform:translateY(0);}}
+    .hero-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(40px, 9vw, 92px);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      text-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    }
 
-  .ticket::before,.ticket::after{
-    content:'';
-    position:absolute;
-    top:0;bottom:0;
-    width:0;
-    border-left:2px dashed rgba(27,14,43,0.25);
-  }
-  .ticket::before{left:26px;}
-  .ticket::after{right:26px;}
+    .hero-title .wiggle {
+      display: inline-block;
+      animation: wiggle 2.6s ease-in-out infinite;
+    }
 
-  .ticket-eyebrow{
-    font-family:var(--led);
-    font-size:9px;
-    letter-spacing:0.1em;
-    color:var(--pink);
-  }
-  .ticket-title{
-    font-family:var(--display);
-    font-weight:700;
-    font-size:clamp(22px,4vw,30px);
-    margin-top:10px;
-    color:var(--bg-deep);
-  }
-  .ticket-score{
-    font-family:var(--led);
-    font-size:12px;
-    color:var(--orange);
-    margin-top:12px;
-  }
-  .ticket-msg{
-    font-family:var(--body);
-    font-size:15px;
-    line-height:1.65;
-    color:#3B2A55;
-    margin-top:16px;
-  }
-  .ticket-msg strong{color:var(--pink);}
+    .hero-title .line2 {
+      display: block;
+      color: var(--yellow);
+      font-size: 0.62em;
+      margin-top: 6px;
+    }
 
-  .end-actions{
-    display:flex;
-    gap:12px;
-    margin-top:30px;
-    flex-wrap:wrap;
-    justify-content:center;
-  }
+    @keyframes wiggle {
 
-  footer{
-    margin-top:40px;
-    font-family:var(--led);
-    font-size:8.5px;
-    color:#6E5F94;
-    letter-spacing:0.08em;
-    text-align:center;
-    z-index:2;
-    position:relative;
-  }
+      0%,
+      100% {
+        transform: rotate(-2deg);
+      }
 
-  @media (max-width:600px){
-    .name-card{width:100%;}
-    .cabinet{padding:14px 12px 20px;}
-    .arena{height:360px;}
-  }
+      50% {
+        transform: rotate(2deg);
+      }
+    }
 
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:0.001s !important;animation-iteration-count:1 !important;transition-duration:0.001s !important;}
-    .ambient{display:none;}
-    .balloon{animation-name:none;bottom:40%;}
-    .candle .flame{animation:none;}
-  }
-</style>
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 18px);
+      color: #E7DEFF;
+      max-width: 46ch;
+      margin: 22px auto 0;
+      line-height: 1.6;
+    }
+
+    .name-card {
+      margin-top: 34px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .name-card label {
+      font-family: var(--led);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+    }
+
+    #nameInput {
+      font-family: var(--led);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--cream);
+      background: #100425;
+      border: 2px solid var(--pink);
+      border-radius: 8px;
+      padding: 12px 16px;
+      width: min(280px, 70vw);
+      box-shadow: inset 0 0 0 2px rgba(255, 79, 160, 0.15);
+    }
+
+    #nameInput::placeholder {
+      color: #7A6FA0;
+      letter-spacing: 0.05em;
+    }
+
+    .btn {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      padding: 16px 36px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      color: var(--ink);
+      background: var(--yellow);
+      box-shadow: 0 6px 0 0 #C79A1E, 0 14px 24px -10px rgba(255, 210, 63, 0.5);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 #C79A1E;
+    }
+
+    .btn-start {
+      margin-top: 30px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      box-shadow: none;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cream);
+    }
+
+    /* ---------- GAME ---------- */
+    .cabinet {
+      width: min(560px, 94vw);
+      border: 6px solid var(--teal);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(20, 8, 48, 0.9), rgba(10, 3, 28, 0.95));
+      box-shadow: 0 0 0 4px rgba(33, 211, 180, 0.15), 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+      padding: 18px 18px 26px;
+      position: relative;
+    }
+
+    .bolt {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, var(--teal) 60%, #0a3f36 100%);
+    }
+
+    .bolt.tl {
+      top: 10px;
+      left: 10px;
+    }
+
+    .bolt.tr {
+      top: 10px;
+      right: 10px;
+    }
+
+    .bolt.bl {
+      bottom: 10px;
+      left: 10px;
+    }
+
+    .bolt.br {
+      bottom: 10px;
+      right: 10px;
+    }
+
+    .marquee {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--pink);
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .led-box {
+      background: #0A0217;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 18px;
+      min-width: 110px;
+    }
+
+    .led-box .lbl {
+      font-family: var(--led);
+      font-size: 8px;
+      color: var(--teal);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .led-box .val {
+      font-family: var(--led);
+      font-size: 20px;
+      color: var(--yellow);
+      text-shadow: 0 0 8px rgba(255, 210, 63, 0.6);
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      max-height: 56vh;
+      background:
+        radial-gradient(circle at 50% 100%, rgba(255, 79, 160, 0.10), transparent 60%),
+        #170733;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      touch-action: manipulation;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -100px;
+      width: var(--bw);
+      height: var(--bh);
+      left: var(--bx);
+      border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 40%), var(--bc);
+      cursor: pointer;
+      animation: balloonRise var(--bdur) linear var(--bdelay) forwards;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .balloon::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 2px;
+      height: 34px;
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateX(-50%);
+    }
+
+    .balloon::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 8px solid var(--bc);
+      transform: translateX(-50%);
+    }
+
+    @keyframes balloonRise {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-260px) translateX(16px) rotate(3deg);
+      }
+
+      100% {
+        transform: translateY(-520px) translateX(-10px) rotate(-2deg);
+      }
+    }
+
+    .balloon.popped {
+      animation: none !important;
+      pointer-events: none;
+    }
+
+    .pop-burst {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: burstOut .5s ease-out forwards;
+    }
+
+    @keyframes burstOut {
+      to {
+        transform: translate(var(--px), var(--py)) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .score-flash {
+      position: absolute;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--yellow);
+      pointer-events: none;
+      animation: flashUp .7s ease-out forwards;
+    }
+
+    @keyframes flashUp {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-40px);
+        opacity: 0;
+      }
+    }
+
+    .arena-hint {
+      font-family: var(--body);
+      font-size: 12.5px;
+      color: #B3A6D9;
+      margin-top: 12px;
+    }
+
+    /* ---------- CAKE / MAKE A WISH ---------- */
+    .cake-wrap {
+      position: relative;
+      width: min(340px, 84vw);
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .candles {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      z-index: 2;
+      margin-bottom: -6px;
+    }
+
+    .candle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0 4px;
+    }
+
+    .candle .stick {
+      width: 8px;
+      height: 38px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(180deg, var(--pink) 0 6px, var(--cream) 6px 12px);
+    }
+
+    .candle .flame {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #FFF3B0, var(--yellow) 55%, var(--pink) 100%);
+      margin-bottom: -2px;
+      transform-origin: bottom center;
+      animation: flicker 0.9s ease-in-out infinite alternate;
+      box-shadow: 0 0 10px rgba(255, 210, 63, 0.8);
+    }
+
+    @keyframes flicker {
+      0% {
+        transform: scale(1) rotate(-2deg);
+      }
+
+      100% {
+        transform: scale(1.12) rotate(2deg);
+      }
+    }
+
+    .candle.blown .flame {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.2);
+    }
+
+    .candle.blown .smoke {
+      opacity: 1;
+    }
+
+    .candle .smoke {
+      position: absolute;
+      width: 5px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      margin-top: -16px;
+      animation: smokeRise 1s ease-out forwards;
+    }
+
+    @keyframes smokeRise {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: translateY(-24px) scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    .cake {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake-layer {
+      border-radius: 10px;
+      box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .cake-top {
+      width: 70%;
+      height: 60px;
+      background: var(--pink);
+    }
+
+    .cake-bottom {
+      width: 100%;
+      height: 76px;
+      background: var(--lilac);
+      margin-top: -4px;
+    }
+
+    .cake-drip {
+      position: absolute;
+      top: 0;
+      left: 15%;
+      width: 70%;
+      height: 22px;
+      background: var(--cream);
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      z-index: 1;
+    }
+
+    .cake-plate {
+      width: 112%;
+      height: 14px;
+      background: var(--yellow);
+      border-radius: 50%;
+      margin-top: -2px;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 9px;
+      height: 14px;
+      z-index: 5;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(110vh) rotate(var(--rot));
+        opacity: 0.9;
+      }
+    }
+
+    .ticket {
+      margin-top: 8px;
+      width: min(440px, 92vw);
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 34px 30px 30px;
+      position: relative;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+      -webkit-mask-image:
+        radial-gradient(circle 7px at 0 50%, transparent 7px, black 7.5px),
+        radial-gradient(circle 7px at 100% 50%, transparent 7px, black 7.5px);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: ticketIn .6s ease forwards .15s;
+    }
+
+    @keyframes ticketIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ticket::before,
+    .ticket::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 2px dashed rgba(27, 14, 43, 0.25);
+    }
+
+    .ticket::before {
+      left: 26px;
+    }
+
+    .ticket::after {
+      right: 26px;
+    }
+
+    .ticket-eyebrow {
+      font-family: var(--led);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    .ticket-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(22px, 4vw, 30px);
+      margin-top: 10px;
+      color: var(--bg-deep);
+    }
+
+    .ticket-score {
+      font-family: var(--led);
+      font-size: 12px;
+      color: var(--orange);
+      margin-top: 12px;
+    }
+
+    .ticket-msg {
+      font-family: var(--body);
+      font-size: 15px;
+      line-height: 1.65;
+      color: #3B2A55;
+      margin-top: 16px;
+    }
+
+    .ticket-msg strong {
+      color: var(--pink);
+    }
+
+    .end-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-family: var(--led);
+      font-size: 8.5px;
+      color: #6E5F94;
+      letter-spacing: 0.08em;
+      text-align: center;
+      z-index: 2;
+      position: relative;
+    }
+
+    @media (max-width:600px) {
+      .name-card {
+        width: 100%;
+      }
+
+      .cabinet {
+        padding: 14px 12px 20px;
+      }
+
+      .arena {
+        height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001s !important;
+      }
+
+      .ambient {
+        display: none;
+      }
+
+      .balloon {
+        animation-name: none;
+        bottom: 40%;
+      }
+
+      .candle .flame {
+        animation: none;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="ambient" id="ambient" aria-hidden="true"></div>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
 
-<div class="stage">
+  <div class="stage">
 
-  <!-- ================= HERO ================= -->
-  <section class="screen hero-screen" id="heroScreen">
-    <div class="eyebrow">◆ ARCADE MODE — INSERT SMILE TO CONTINUE ◆</div>
-    <h1 class="hero-title">
-      <span class="wiggle">🎂 HAPPY</span>
-      <span class="line2">BIRTHDAY TO YOU!</span>
-    </h1>
-    <p class="hero-sub">One quick balloon-popping mission stands between you and your official birthday message. Think you can clear the arena?</p>
+    <!-- ================= HERO ================= -->
+    <section class="screen hero-screen" id="heroScreen">
+      <div class="eyebrow">◆ ARCADE MODE — INSERT SMILE TO CONTINUE ◆</div>
+      <h1 class="hero-title">
+        <span class="wiggle">🎂 HAPPY</span>
+        <span class="line2">BIRTHDAY TO YOU!</span>
+      </h1>
+      <p class="hero-sub">One quick balloon-popping mission stands between you and your official birthday message. Think
+        you can clear the arena?</p>
 
-    <div class="name-card">
-      <label for="nameInput">ENTER PLAYER NAME</label>
-      <input id="nameInput" type="text" maxlength="16" placeholder="e.g. BDAY STAR" autocomplete="off">
-      <label for="ageInput" style="margin-top:6px;">TURNING (OPTIONAL)</label>
-      <input id="ageInput" type="number" min="1" max="120" placeholder="e.g. 25" autocomplete="off">
-    </div>
-
-    <button class="btn btn-start" id="startBtn">🎈 PRESS START</button>
-  </section>
-
-  <!-- ================= GAME ================= -->
-  <section class="screen game-screen" id="gameScreen" hidden>
-    <div class="cabinet">
-      <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
-      <div class="marquee">BALLOON POP</div>
-      <div class="scoreboard" aria-live="polite">
-        <div class="led-box"><div class="lbl">SCORE</div><div class="val" id="scoreVal">0</div></div>
-        <div class="led-box"><div class="lbl">TIME</div><div class="val" id="timeVal">20</div></div>
+      <div class="name-card">
+        <label for="nameInput">ENTER PLAYER NAME</label>
+        <input id="nameInput" type="text" maxlength="16" placeholder="e.g. BDAY STAR" autocomplete="off">
+        <label for="ageInput" style="margin-top:6px;">YOUR AGE — THIS IS YOUR TARGET 🎯</label>
+        <input id="ageInput" type="number" min="1" max="120" placeholder="e.g. 25" autocomplete="off" required>
       </div>
-      <div class="arena" id="arena"></div>
-      <p class="arena-hint">Tap the balloons before they float away!</p>
-    </div>
-  </section>
 
-  <!-- ================= CAKE / MAKE A WISH ================= -->
-  <section class="screen cake-screen" id="cakeScreen" hidden>
-    <div class="eyebrow">◆ BONUS ROUND ◆</div>
-    <h2 class="hero-title" style="font-size:clamp(28px,6vw,46px);">Make a wish!</h2>
-    <p class="hero-sub" id="cakeHint">Tap each candle to blow it out.</p>
+      <button class="btn btn-start" id="startBtn">🎈 PRESS START</button>
+    </section>
 
-    <div class="cake-wrap">
-      <div class="candles" id="candles"></div>
-      <div class="cake">
-        <div class="cake-drip"></div>
-        <div class="cake-layer cake-top"></div>
-        <div class="cake-layer cake-bottom"></div>
-        <div class="cake-plate"></div>
+    <!-- ================= GAME ================= -->
+    <section class="screen game-screen" id="gameScreen" hidden>
+      <div class="cabinet">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span
+          class="bolt br"></span>
+        <div class="marquee">BALLOON POP</div>
+        <div class="scoreboard" aria-live="polite">
+          <div class="led-box">
+            <div class="lbl">SCORE</div>
+            <div class="val" id="scoreVal">0</div>
+          </div>
+          <div class="led-box">
+            <div class="lbl">TIME</div>
+            <div class="val" id="timeVal">20</div>
+          </div>
+        </div>
+        <div class="arena" id="arena"></div>
+        <p class="arena-hint">🎯 Pop exactly your age for the secret perfect-score message!</p>
       </div>
-    </div>
+    </section>
 
-    <button class="btn btn-ghost" id="skipWishBtn" style="margin-top:26px;">Skip &amp; open my ticket →</button>
-  </section>
+    <!-- ================= CAKE / MAKE A WISH ================= -->
+    <section class="screen cake-screen" id="cakeScreen" hidden>
+      <div class="eyebrow">◆ BONUS ROUND ◆</div>
+      <h2 class="hero-title" style="font-size:clamp(28px,6vw,46px);">Make a wish!</h2>
+      <p class="hero-sub" id="cakeHint">Tap each candle to blow it out.</p>
 
-  <!-- ================= END ================= -->
-  <section class="screen end-screen" id="endScreen" hidden>
-    <div class="ticket">
-      <div class="ticket-eyebrow">★ ARCADE PRIZE TICKET ★</div>
-      <div class="ticket-title" id="ticketTitle">Nice popping!</div>
-      <div class="ticket-score" id="ticketScore">FINAL SCORE: 0</div>
-      <p class="ticket-msg" id="ticketMsg"></p>
-    </div>
-    <div class="end-actions">
-      <button class="btn" id="replayBtn">🔁 Play Again</button>
-      <button class="btn btn-ghost" id="restartBtn">⟵ Back to Start</button>
-    </div>
-  </section>
+      <div class="cake-wrap">
+        <div class="candles" id="candles"></div>
+        <div class="cake">
+          <div class="cake-drip"></div>
+          <div class="cake-layer cake-top"></div>
+          <div class="cake-layer cake-bottom"></div>
+          <div class="cake-plate"></div>
+        </div>
+      </div>
 
-</div>
+      <button class="btn btn-ghost" id="skipWishBtn" style="margin-top:26px;">Skip &amp; open my ticket →</button>
+    </section>
 
-<footer>MADE WITH 🎈 · NO QUARTERS REQUIRED</footer>
+    <!-- ================= END ================= -->
+    <section class="screen end-screen" id="endScreen" hidden>
+      <div class="ticket">
+        <div class="ticket-eyebrow">★ ARCADE PRIZE TICKET ★</div>
+        <div class="ticket-title" id="ticketTitle">Nice popping!</div>
+        <div class="ticket-score" id="ticketScore">FINAL SCORE: 0</div>
+        <p class="ticket-msg" id="ticketMsg"></p>
+      </div>
+      <div class="end-actions">
+        <button class="btn" id="replayBtn">🔁 Play Again</button>
+        <button class="btn btn-ghost" id="restartBtn">⟵ Back to Start</button>
+      </div>
+    </section>
 
-<script>
-(function(){
-  const COLORS = ['#FF4FA0', '#FFD23F', '#21D3B4', '#B388FF', '#FF8C42'];
-  const heroScreen = document.getElementById('heroScreen');
-  const gameScreen = document.getElementById('gameScreen');
-  const cakeScreen = document.getElementById('cakeScreen');
-  const endScreen = document.getElementById('endScreen');
-  const startBtn = document.getElementById('startBtn');
-  const replayBtn = document.getElementById('replayBtn');
-  const restartBtn = document.getElementById('restartBtn');
-  const skipWishBtn = document.getElementById('skipWishBtn');
-  const nameInput = document.getElementById('nameInput');
-  const ageInput = document.getElementById('ageInput');
-  const arena = document.getElementById('arena');
-  const scoreVal = document.getElementById('scoreVal');
-  const timeVal = document.getElementById('timeVal');
-  const candlesEl = document.getElementById('candles');
-  const cakeHint = document.getElementById('cakeHint');
-  const ticketTitle = document.getElementById('ticketTitle');
-  const ticketScore = document.getElementById('ticketScore');
-  const ticketMsg = document.getElementById('ticketMsg');
-  const ambient = document.getElementById('ambient');
+  </div>
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <footer>MADE WITH 🎈 · NO QUARTERS REQUIRED</footer>
 
-  let score = 0;
-  let timeLeft = 20;
-  let spawnTimer = null;
-  let countdownTimer = null;
+  <script>
+    (function () {
+      const COLORS = ['#FF4FA0', '#FFD23F', '#21D3B4', '#B388FF', '#FF8C42'];
+      const heroScreen = document.getElementById('heroScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const cakeScreen = document.getElementById('cakeScreen');
+      const endScreen = document.getElementById('endScreen');
+      const startBtn = document.getElementById('startBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const skipWishBtn = document.getElementById('skipWishBtn');
+      const nameInput = document.getElementById('nameInput');
+      const ageInput = document.getElementById('ageInput');
+      const arena = document.getElementById('arena');
+      const scoreVal = document.getElementById('scoreVal');
+      const timeVal = document.getElementById('timeVal');
+      const candlesEl = document.getElementById('candles');
+      const cakeHint = document.getElementById('cakeHint');
+      const ticketTitle = document.getElementById('ticketTitle');
+      const ticketScore = document.getElementById('ticketScore');
+      const ticketMsg = document.getElementById('ticketMsg');
+      const ambient = document.getElementById('ambient');
 
-  function showScreen(el){
-    [heroScreen, gameScreen, cakeScreen, endScreen].forEach(s => s.hidden = true);
-    el.hidden = false;
-  }
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function rand(min, max){ return Math.random() * (max - min) + min; }
+      let score = 0;
+      let timeLeft = 20;
+      let spawnTimer = null;
+      let countdownTimer = null;
 
-  // ---------- ambient decorative balloons on hero ----------
-  function seedAmbient(){
-    if (reduceMotion) return;
-    ambient.innerHTML = '';
-    for (let i = 0; i < 10; i++){
-      const b = document.createElement('div');
-      b.className = 'ab';
-      b.style.left = rand(2, 92) + 'vw';
-      b.style.background = COLORS[i % COLORS.length];
-      b.style.animationDuration = rand(14, 24) + 's';
-      b.style.animationDelay = rand(0, 12) + 's';
-      ambient.appendChild(b);
-    }
-  }
-  seedAmbient();
+      function showScreen(el) {
+        [heroScreen, gameScreen, cakeScreen, endScreen].forEach(s => s.hidden = true);
+        el.hidden = false;
+      }
 
-  // ---------- game logic ----------
-  function spawnBalloon(){
-    const b = document.createElement('div');
-    b.className = 'balloon';
-    const size = rand(46, 74);
-    b.style.setProperty('--bw', size + 'px');
-    b.style.setProperty('--bh', (size * 1.2) + 'px');
-    b.style.setProperty('--bx', rand(4, 86) + '%');
-    b.style.setProperty('--bc', COLORS[Math.floor(rand(0, COLORS.length))]);
-    b.style.setProperty('--bdur', rand(4.5, 7) + 's');
-    b.style.setProperty('--bdelay', '0s');
+      function rand(min, max) { return Math.random() * (max - min) + min; }
 
-    function pop(e){
-      if (b.classList.contains('popped')) return;
-      b.classList.add('popped');
-      score++;
-      scoreVal.textContent = score;
-
-      const rect = b.getBoundingClientRect();
-      const arenaRect = arena.getBoundingClientRect();
-      const cx = rect.left - arenaRect.left + rect.width / 2;
-      const cy = rect.top - arenaRect.top + rect.height / 2;
-
-      if (!reduceMotion){
-        for (let i = 0; i < 8; i++){
-          const p = document.createElement('div');
-          p.className = 'pop-burst';
-          p.style.left = cx + 'px';
-          p.style.top = cy + 'px';
-          p.style.background = b.style.getPropertyValue('--bc');
-          const angle = rand(0, Math.PI * 2);
-          const dist = rand(20, 46);
-          p.style.setProperty('--px', Math.cos(angle) * dist + 'px');
-          p.style.setProperty('--py', Math.sin(angle) * dist + 'px');
-          arena.appendChild(p);
-          setTimeout(() => p.remove(), 550);
+      // ---------- ambient decorative balloons on hero ----------
+      function seedAmbient() {
+        if (reduceMotion) return;
+        ambient.innerHTML = '';
+        for (let i = 0; i < 10; i++) {
+          const b = document.createElement('div');
+          b.className = 'ab';
+          b.style.left = rand(2, 92) + 'vw';
+          b.style.background = COLORS[i % COLORS.length];
+          b.style.animationDuration = rand(14, 24) + 's';
+          b.style.animationDelay = rand(0, 12) + 's';
+          ambient.appendChild(b);
         }
       }
-      const flash = document.createElement('div');
-      flash.className = 'score-flash';
-      flash.textContent = '+1';
-      flash.style.left = cx + 'px';
-      flash.style.top = cy + 'px';
-      arena.appendChild(flash);
-      setTimeout(() => flash.remove(), 700);
+      seedAmbient();
 
-      b.remove();
-    }
+      // ---------- game logic ----------
+      function spawnBalloon() {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        const size = rand(46, 74);
+        b.style.setProperty('--bw', size + 'px');
+        b.style.setProperty('--bh', (size * 1.2) + 'px');
+        b.style.setProperty('--bx', rand(4, 86) + '%');
+        b.style.setProperty('--bc', COLORS[Math.floor(rand(0, COLORS.length))]);
+        b.style.setProperty('--bdur', rand(4.5, 7) + 's');
+        b.style.setProperty('--bdelay', '0s');
 
-    b.addEventListener('click', pop);
-    b.addEventListener('touchstart', function(e){ e.preventDefault(); pop(e); }, {passive:false});
-    b.addEventListener('animationend', () => { if (b.parentNode) b.remove(); });
+        function pop(e) {
+          if (b.classList.contains('popped')) return;
+          b.classList.add('popped');
+          score++;
+          scoreVal.textContent = score;
 
-    arena.appendChild(b);
-  }
+          const rect = b.getBoundingClientRect();
+          const arenaRect = arena.getBoundingClientRect();
+          const cx = rect.left - arenaRect.left + rect.width / 2;
+          const cy = rect.top - arenaRect.top + rect.height / 2;
 
-  function startGame(){
-    score = 0;
-    timeLeft = 20;
-    scoreVal.textContent = '0';
-    timeVal.textContent = '20';
-    arena.innerHTML = '';
-    showScreen(gameScreen);
+          if (!reduceMotion) {
+            for (let i = 0; i < 8; i++) {
+              const p = document.createElement('div');
+              p.className = 'pop-burst';
+              p.style.left = cx + 'px';
+              p.style.top = cy + 'px';
+              p.style.background = b.style.getPropertyValue('--bc');
+              const angle = rand(0, Math.PI * 2);
+              const dist = rand(20, 46);
+              p.style.setProperty('--px', Math.cos(angle) * dist + 'px');
+              p.style.setProperty('--py', Math.sin(angle) * dist + 'px');
+              arena.appendChild(p);
+              setTimeout(() => p.remove(), 550);
+            }
+          }
+          const flash = document.createElement('div');
+          flash.className = 'score-flash';
+          flash.textContent = '+1';
+          flash.style.left = cx + 'px';
+          flash.style.top = cy + 'px';
+          arena.appendChild(flash);
+          setTimeout(() => flash.remove(), 700);
 
-    spawnTimer = setInterval(spawnBalloon, 650);
-    countdownTimer = setInterval(() => {
-      timeLeft--;
-      timeVal.textContent = timeLeft;
-      if (timeLeft <= 0){
-        endGame();
-      }
-    }, 1000);
-  }
-
-  function endGame(){
-    clearInterval(spawnTimer);
-    clearInterval(countdownTimer);
-    setTimeout(() => {
-      arena.innerHTML = '';
-      showCakeScreen();
-    }, 400);
-  }
-
-  function getAge(){
-    const v = parseInt(ageInput.value, 10);
-    return (v && v > 0) ? v : null;
-  }
-
-  function showCakeScreen(){
-    const age = getAge();
-    const total = age ? Math.min(Math.max(age, 3), 7) : 5;
-    candlesEl.innerHTML = '';
-    let blown = 0;
-
-    for (let i = 0; i < total; i++){
-      const c = document.createElement('button');
-      c.className = 'candle';
-      c.setAttribute('aria-label', 'Blow out candle ' + (i + 1));
-      c.style.position = 'relative';
-      c.innerHTML = '<span class="flame"></span><span class="smoke"></span><span class="stick"></span>';
-      c.addEventListener('click', function(){
-        if (c.classList.contains('blown')) return;
-        c.classList.add('blown');
-        blown++;
-        if (blown === total){
-          cakeHint.textContent = 'Wish made. Here comes your ticket...';
-          setTimeout(showEndScreen, 900);
+          b.remove();
         }
+
+        b.addEventListener('click', pop);
+        b.addEventListener('touchstart', function (e) { e.preventDefault(); pop(e); }, { passive: false });
+        b.addEventListener('animationend', () => { if (b.parentNode) b.remove(); });
+
+        arena.appendChild(b);
+      }
+
+      function startGame() {
+        score = 0;
+        timeLeft = 20;
+        scoreVal.textContent = '0';
+        timeVal.textContent = '20';
+        arena.innerHTML = '';
+        showScreen(gameScreen);
+
+        spawnTimer = setInterval(spawnBalloon, 650);
+        countdownTimer = setInterval(() => {
+          timeLeft--;
+          timeVal.textContent = timeLeft;
+          if (timeLeft <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      function endGame() {
+        clearInterval(spawnTimer);
+        clearInterval(countdownTimer);
+        setTimeout(() => {
+          arena.innerHTML = '';
+          showCakeScreen();
+        }, 400);
+      }
+
+      function getAge() {
+        const v = parseInt(ageInput.value, 10);
+        return (v && v > 0) ? v : null;
+      }
+
+      function showCakeScreen() {
+        const age = getAge();
+        const total = age ? Math.min(Math.max(age, 3), 7) : 5;
+        candlesEl.innerHTML = '';
+        let blown = 0;
+
+        for (let i = 0; i < total; i++) {
+          const c = document.createElement('button');
+          c.className = 'candle';
+          c.setAttribute('aria-label', 'Blow out candle ' + (i + 1));
+          c.style.position = 'relative';
+          c.innerHTML = '<span class="flame"></span><span class="smoke"></span><span class="stick"></span>';
+          c.addEventListener('click', function () {
+            if (c.classList.contains('blown')) return;
+            c.classList.add('blown');
+            blown++;
+            if (blown === total) {
+              cakeHint.textContent = 'Wish made. Here comes your ticket...';
+              setTimeout(showEndScreen, 900);
+            }
+          });
+          candlesEl.appendChild(c);
+        }
+
+        cakeHint.textContent = 'Tap each candle to blow it out.';
+        showScreen(cakeScreen);
+      }
+
+      function getPlayerName() {
+        const v = nameInput.value.trim();
+        return v ? v : 'Birthday Star';
+      }
+
+      function showEndScreen() {
+        const name = getPlayerName();
+        const age = getAge();
+        let title, msg;
+
+        if (!age) {
+          title = 'ONE TINY PROBLEM 💘';
+          msg = `<strong>${name}</strong>, I need your age to know exactly how many balloons you're supposed to pop. Go back, enter it, and come back to impress me. I'm already waiting. 👀`;
+        } else if (score === age) {
+          title = 'EXACTLY YOUR AGE?! 😳💘';
+          msg = `<strong>${name}</strong>, you popped exactly <strong>${age}</strong> balloons. Perfect score. Perfect timing. Honestly, I'm a little suspicious... because now you've given me <strong>${age}</strong> reasons to keep you around. 🥹💗<br><br>
+      And here's the real pickup line: <strong>“I asked you to pop your age, but somehow you ended up popping your way straight into my heart. Now don't disappear on me — I get attached.”</strong> 💘<br><br>
+      Happy birthday, ${name}. Now that you've impressed me, you don't get to leave that easily. 😌✨`;
+        } else if (score < age) {
+          const missed = age - score;
+          title = 'SO CLOSE… BUT I’M STILL CLINGING 💗';
+          msg = `<strong>${name}</strong>, you popped <strong>${score}</strong> out of <strong>${age}</strong>. You were <strong>${missed}</strong> balloon${missed === 1 ? '' : 's'} short — but honestly, I'm not going anywhere just because you missed a few. 🥺<br><br>
+      <strong>“You may have missed your target, but somehow you still hit me right in the feelings. So I'm keeping you. No refunds.”</strong> 💘<br><br>
+      Next round, I want the exact number... because apparently I need an excuse to spend more time with you. 😏🎈`;
+        } else {
+          const extra = score - age;
+          title = 'OVERACHIEVER… NOW YOU’RE STUCK WITH ME 💞';
+          msg = `<strong>${name}</strong>, you popped <strong>${score}</strong> balloons when your target was <strong>${age}</strong>. That's <strong>${extra}</strong> extra. 😳<br><br> 
+  <strong>“You were only supposed to pop your age, but you went and stole extra points — just like you stole my attention. Now you're officially too impressive to get rid of.”</strong> 💗<br><br> 
+  Happy birthday, ${name}. You clearly don't know how to do things halfway... so I guess you are stuck with me now. 🫶`;
+        }
+        ticketTitle.textContent = title;
+        ticketScore.textContent = age ? `TARGET: ${age} · FINAL SCORE: ${score}` : `FINAL SCORE: ${score}`;
+        ticketMsg.innerHTML = msg;
+
+        showScreen(endScreen);
+        if (!reduceMotion) launchConfetti();
+      }
+
+      function launchConfetti() {
+        const count = 60;
+        for (let i = 0; i < count; i++) {
+          const c = document.createElement('div');
+          c.className = 'confetti-piece';
+          c.style.left = rand(0, 100) + 'vw';
+          c.style.background = COLORS[Math.floor(rand(0, COLORS.length))];
+          c.style.animationDuration = rand(2.4, 4) + 's';
+          c.style.animationDelay = rand(0, 0.8) + 's';
+          c.style.setProperty('--rot', rand(180, 720) + 'deg');
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 5200);
+        }
+      }
+
+      startBtn.addEventListener('click', startGame);
+      replayBtn.addEventListener('click', startGame);
+      restartBtn.addEventListener('click', () => showScreen(heroScreen));
+      skipWishBtn.addEventListener('click', showEndScreen);
+
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startGame();
       });
-      candlesEl.appendChild(c);
-    }
-
-    cakeHint.textContent = 'Tap each candle to blow it out.';
-    showScreen(cakeScreen);
-  }
-
-  function getPlayerName(){
-    const v = nameInput.value.trim();
-    return v ? v : 'Birthday Star';
-  }
-
-  function showEndScreen(){
-    const name = getPlayerName();
-    const age = getAge();
-    const ageLine = age ? ` Turning <strong>${age}</strong> looks good on you.` : '';
-    let title, msg;
-
-    if (score >= 22){
-      title = 'LEGENDARY POPPER!';
-      msg = `<strong>${name}</strong>, that was a masterclass. You popped your way to <strong>${score}</strong> balloons — arcade royalty behavior.${ageLine} Here's to a year that's just as unstoppable as you were in that arena. Happy birthday! 🎉`;
-    } else if (score >= 12){
-      title = 'Certified Party Pro!';
-      msg = `<strong>${name}</strong>, ${score} balloons down and not a single wasted click.${ageLine} Consider this ticket proof you're just as good at celebrating as you are at everything else. Happy birthday! 🎈`;
-    } else if (score >= 5){
-      title = 'Solid Popping, Honestly';
-      msg = `<strong>${name}</strong>, you got ${score} balloons — respectable!${ageLine} Some clearly got away, but so does time, and yet here you are, another year older and cooler. Happy birthday! 🥳`;
-    } else {
-      title = 'The Vibes Were Immaculate';
-      msg = `<strong>${name}</strong>, okay, only ${score} balloons made it — but you showed up, and honestly that's the real win.${ageLine} Happy birthday, you absolute legend. Go eat some cake. 🍰`;
-    }
-
-    ticketTitle.textContent = title;
-    ticketScore.textContent = 'FINAL SCORE: ' + score;
-    ticketMsg.innerHTML = msg;
-
-    showScreen(endScreen);
-    if (!reduceMotion) launchConfetti();
-  }
-
-  function launchConfetti(){
-    const count = 60;
-    for (let i = 0; i < count; i++){
-      const c = document.createElement('div');
-      c.className = 'confetti-piece';
-      c.style.left = rand(0, 100) + 'vw';
-      c.style.background = COLORS[Math.floor(rand(0, COLORS.length))];
-      c.style.animationDuration = rand(2.4, 4) + 's';
-      c.style.animationDelay = rand(0, 0.8) + 's';
-      c.style.setProperty('--rot', rand(180, 720) + 'deg');
-      document.body.appendChild(c);
-      setTimeout(() => c.remove(), 5200);
-    }
-  }
-
-  startBtn.addEventListener('click', startGame);
-  replayBtn.addEventListener('click', startGame);
-  restartBtn.addEventListener('click', () => showScreen(heroScreen));
-  skipWishBtn.addEventListener('click', showEndScreen);
-
-  nameInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') startGame();
-  });
-})();
-</script>
+    })();
+  </script>
 
 </body>
+
 </html>
